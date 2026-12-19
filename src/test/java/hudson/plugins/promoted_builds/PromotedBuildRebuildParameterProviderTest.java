@@ -29,6 +29,7 @@ import hudson.plugins.promoted_builds.conditions.SelfPromotionCondition;
 import hudson.plugins.promoted_builds.parameters.PromotedBuildParameterDefinition;
 import hudson.plugins.promoted_builds.parameters.PromotedBuildParameterValue;
 import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.Actions;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
@@ -81,7 +82,7 @@ class PromotedBuildRebuildParameterProviderTest {
         // rebuild it
         JenkinsRule.WebClient wc = j.createWebClient();
         HtmlPage buildPage = wc.getPage(b2);
-        HtmlPage rebuildConfigPage = buildPage.getAnchorByText("Rebuild").click();
+        HtmlPage rebuildConfigPage = Actions.clickAction(buildPage, "Rebuild");
         j.submit(rebuildConfigPage.getFormByName("config"));
         j.waitUntilNoActivity();
 
