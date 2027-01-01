@@ -3,9 +3,11 @@ package hudson.plugins.promoted_builds;
 import org.htmlunit.html.HtmlImage;
 import org.htmlunit.html.HtmlPage;
 import hudson.model.Cause.UserCause;
+import hudson.model.Cause.UserIdCause;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
 import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.Issue;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
@@ -20,6 +22,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @WithJenkins
 class PromotedBuildActionTest {
+
+    @Test
+    @Issue("JENKINS-47802")
+    void promotionHistoryUsesDisplayName(JenkinsRule j) throws Exception {
+        FreeStyleProject project = j.createFreeStyleProject("release");
+        JobPropertyImpl property = new JobPropertyImpl(project);
+        project.addProperty(property);
+        PromotionProcess process = property.addProcess("Staging");
+        FreeStyleBuild build = j.buildAndAssertSuccess(project);
+        Promotion attempt = process.promote2(build, new UserIdCause(), process.isMet(build)).get();
+
+        JenkinsRule.WebClient client = j.createWebClient();
+        String href = "../1/promotion/Staging/promotionBuild/1/";
+        HtmlPage page = client.getPage(project, "promotion/");
+        assertEquals("Staging #1", page.getAnchorByHref(href).asNormalizedText());
+
+        attempt.setDisplayName("Tag v2.4 - #1");
+        page = client.getPage(project, "promotion/");
+        assertEquals("Staging Tag v2.4 - #1", page.getAnchorByHref(href).asNormalizedText());
+    }
 
     @Test
     void testDeletedPromotionProcess(JenkinsRule j) throws Exception {
